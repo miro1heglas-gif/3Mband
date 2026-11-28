@@ -18,30 +18,29 @@ main{padding:16px;max-width:760px;margin:0 auto}
 #st i{width:26px;height:26px;border-radius:13px;background:#6b7280;flex:0 0 auto}
 #st.ok i{background:#30d158}#st.bad i{background:#ff453a}#st.wait i{background:#ffa63d}
 .sub{color:#9ca3af;font-size:18px;margin-top:10px;line-height:1.4}
+button:disabled{opacity:.7}
 button{font:700 24px -apple-system,system-ui,sans-serif;border:0;border-radius:16px;padding:18px 26px;background:#d62839;color:#fff;margin-top:16px;width:100%}
 button.sec{background:#1f2937}
 h2{font-size:22px;margin:0 0 6px}
 ol{margin:8px 0 0 22px;padding:0;color:#d1d5db;font-size:19px;line-height:1.55}
 code{background:#000;padding:2px 8px;border-radius:6px;color:#ffa63d}
-#kb{position:fixed;left:0;top:0;width:1px;height:1px;opacity:0;font-size:16px;border:0;padding:0}
 </style></head><body>
 <div class="bar"><h1>Pedál</h1><a href="./" id="back">← Späť</a></div>
 <main>
 <div class="card">
   <div id="st"><i></i><span id="stt">Zisťujem…</span></div>
   <div class="sub" id="sub"></div>
-  <button id="chk" type="button">Skontrolovať pripojenie</button>
+  <button id="chk" type="button">Skontrolovať pedál</button>
 </div>
 <div class="card" id="fix" style="display:none">
   <h2>Obnovenie pripojenia</h2>
   <ol>
     <li>Otvorte ovládacie centrum, vypnite <code>Bluetooth</code>, počkajte 3 sekundy a znova ho zapnite.</li>
     <li>Prebuďte pedál stlačením tlačidla. Väčšinou sa sám pripojí k naposledy použitému zariadeniu.</li>
-    <li>Klepnite na <b>Skontrolovať pripojenie</b> hore.</li>
+    <li>Klepnite na <b>Skontrolovať pedál</b> hore a stlačte pedál.</li>
     <li>Ak sa stále nepripojí: <code>Nastavenia → Bluetooth</code>, klepnite na názov pedálu. Pedál býva pripojený naraz len k jednému zariadeniu, vypnite Bluetooth na telefóne alebo inom iPade.</li>
   </ol>
 </div>
-<input id="kb" type="text" autocomplete="off" autocapitalize="off" autocorrect="off" aria-hidden="true" tabindex="-1">
 </main>
 <script>
 const $=id=>document.getElementById(id);
@@ -51,33 +50,27 @@ function set(cls,title,sub,fix){
   $('st').className=cls;$('stt').textContent=title;$('sub').textContent=sub||'';$('fix').style.display=fix?'block':'none';
   try{if(cls==='ok'||cls==='bad')localStorage.setItem('pstat3',JSON.stringify({ok:cls==='ok',t:Date.now()}))}catch(_){}
 }
-let lastKey=0;
+let waiting=null,left=0;
+function done(ok){
+  clearInterval(waiting);waiting=null;$('chk').disabled=false;$('chk').textContent='Skontrolovať pedál';
+  if(!ok)set('bad','Pedál neodpovedá','Počas kontroly neprišiel žiadny signál. Pedál je vypnutý, vybitý alebo nie je pripojený k tomuto iPadu.',true);
+}
 addEventListener('keydown',e=>{
-  e.preventDefault();lastKey=Date.now();
-  set('ok','Pedál je pripojený','Pedál odpovedá. Posledný stlačený kláves: '+(e.key===' '?'Medzerník':e.key)+' ('+new Date().toLocaleTimeString('sk-SK')+')',false);
+  e.preventDefault();
+  const k=e.key===' '?'Medzerník':e.key;
+  if(waiting)done(true);
+  set('ok','Pedál je pripojený','Pedál odpovedal ('+k+', '+new Date().toLocaleTimeString('sk-SK')+').',false);
 });
-function vh(){return window.visualViewport?window.visualViewport.height:window.innerHeight}
 function check(){
-  const inp=$('kb');
-  const h0=vh();
-  set('wait','Kontrolujem…','Na okamih sa môže zobraziť klávesnica.',false);
-  inp.focus();
-  setTimeout(()=>{
-    const shrink=h0-vh();
-    inp.blur();window.scrollTo(0,0);
-    if(Date.now()-lastKey<20000){return}
-    if(shrink>100){
-      set('bad','Pedál nie je pripojený','Na obrazovke sa objavila klávesnica, takže iPad nevidí žiadnu pripojenú klávesnicu ani pedál.',true);
-    }else{
-      set('ok','Pedál je pripojený','iPad vidí pripojenú klávesnicu (pedál). Na potvrdenie ešte stlačte pedál.',false);
-    }
-  },900);
+  if(waiting)return;
+  left=6;$('chk').disabled=true;
+  set('wait','Stlačte pedál teraz…','Čakám na signál z pedálu: '+left+' s',false);
+  waiting=setInterval(()=>{
+    left--;
+    if(left<=0){done(false)}
+    else{$('sub').textContent='Čakám na signál z pedálu: '+left+' s';$('chk').textContent='Čakám… '+left+' s'}
+  },1000);
 }
 $('chk').addEventListener('click',check);
-const old=(()=>{try{return JSON.parse(localStorage.getItem('pstat3')||'null')}catch(_){return null}})();
-if(old&&Date.now()-old.t<30*60000){
-  set('wait','Posledná kontrola: '+(old.ok?'pripojený':'nepripojený'),'Pred '+Math.max(1,Math.round((Date.now()-old.t)/60000))+' min. Stlačte pedál alebo klepnite na Skontrolovať pripojenie.',!old.ok);
-}else{
-  set('wait','Stlačte pedál','Ak pedál odpovie, zmení sa stav na zelený. Alebo klepnite na Skontrolovať pripojenie.',false);
-}
+set('wait','Stav pedálu nie je známy','iPad nevie zistiť, či je pedál zapnutý, kým naň nepošle signál. Klepnite na Skontrolovať pedál a do 6 sekúnd ho stlačte.',false);
 </script></body></html>

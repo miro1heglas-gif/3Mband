@@ -72,7 +72,7 @@ $('zp').addEventListener('click',()=>{if(Date.now()-suppress>400)go(-1)});
 let PD={prev:[],next:[]};try{PD=Object.assign(PD,JSON.parse(localStorage.getItem('pedal3')||'{}'))}catch(_){}
 const NEXT=['ArrowRight','ArrowDown','PageDown',' ','Enter','MediaTrackNext'],PREV=['ArrowLeft','ArrowUp','PageUp','Backspace','MediaTrackPrevious'];
 const hit=(e,a)=>a.some(x=>x===e.code||String(x).toLowerCase()===String(e.key).toLowerCase());
-try{const o=JSON.parse(localStorage.getItem('pstat3')||'null');if(o&&Date.now()-o.t<30*60000)$('pd').classList.add(o.ok?'ok':'bad')}catch(_){}
+try{const o=JSON.parse(localStorage.getItem('pstat3')||'null');if(o&&Date.now()-o.t<5*60000)$('pd').classList.add(o.ok?'ok':'bad')}catch(_){}
 $('pd').addEventListener('click',()=>{location.href='pedal.html?back='+encodeURIComponent(location.pathname.split('/').pop()+location.search)});
 addEventListener('keydown',e=>{
   $('pd').classList.remove('bad');$('pd').classList.add('ok');try{localStorage.setItem('pstat3',JSON.stringify({ok:true,t:Date.now()}))}catch(_){}
