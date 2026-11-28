@@ -18,13 +18,13 @@ main{padding:16px;max-width:760px;margin:0 auto}
 #st i{width:26px;height:26px;border-radius:13px;background:#6b7280;flex:0 0 auto}
 #st.ok i{background:#30d158}#st.bad i{background:#ff453a}#st.wait i{background:#ffa63d}
 .sub{color:#9ca3af;font-size:18px;margin-top:10px;line-height:1.4}
-button:disabled{opacity:.7}
+body{outline:none}
 button{font:700 24px -apple-system,system-ui,sans-serif;border:0;border-radius:16px;padding:18px 26px;background:#d62839;color:#fff;margin-top:16px;width:100%}
 button.sec{background:#1f2937}
 h2{font-size:22px;margin:0 0 6px}
 ol{margin:8px 0 0 22px;padding:0;color:#d1d5db;font-size:19px;line-height:1.55}
 code{background:#000;padding:2px 8px;border-radius:6px;color:#ffa63d}
-</style></head><body>
+</style></head><body tabindex="-1">
 <div class="bar"><h1>Pedál</h1><a href="./" id="back">← Späť</a></div>
 <main>
 <div class="card">
@@ -52,18 +52,19 @@ function set(cls,title,sub,fix){
 }
 let waiting=null,left=0;
 function done(ok){
-  clearInterval(waiting);waiting=null;$('chk').disabled=false;$('chk').textContent='Skontrolovať pedál';
+  clearInterval(waiting);waiting=null;$('chk').textContent='Skontrolovať pedál';
   if(!ok)set('bad','Pedál neodpovedá','Počas kontroly neprišiel žiadny signál. Pedál je vypnutý, vybitý alebo nie je pripojený k tomuto iPadu.',true);
 }
-addEventListener('keydown',e=>{
-  e.preventDefault();
-  const k=e.key===' '?'Medzerník':e.key;
+function onKey(e){
+  try{e.preventDefault()}catch(_){}
+  const k=e.key===' '?'Medzerník':(e.key&&e.key!=='Unidentified'?e.key:e.code);
   if(waiting)done(true);
   set('ok','Pedál je pripojený','Pedál odpovedal ('+k+', '+new Date().toLocaleTimeString('sk-SK')+').',false);
-});
+}
+['keydown','keyup','keypress'].forEach(t=>{document.addEventListener(t,onKey,true);window.addEventListener(t,onKey,true)});
 function check(){
   if(waiting)return;
-  left=6;$('chk').disabled=true;
+  left=6;$('chk').blur();document.body.focus();
   set('wait','Stlačte pedál teraz…','Čakám na signál z pedálu: '+left+' s',false);
   waiting=setInterval(()=>{
     left--;
