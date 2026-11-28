@@ -48,18 +48,18 @@ function jump(id){
   const el=document.getElementById(id);if(!el)return false;
   window.scrollTo(0,el.getBoundingClientRect().top+scrollY-hdr.offsetHeight-8);return true;
 }
-fetch('songs.json').then(r=>r.json()).then(d=>{
+fetch('songs.json?v='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(d=>{
   d.sort((a,b)=>a.title.localeCompare(b.title,'cs'));
   let h='',cur='',open=false,letters=[];
   d.forEach((s,i)=>{
-    const c=norm(s.title)[0]||'#',L=/[A-Z]/.test(c)?c:'#';
+    const nt=norm(s.title),c=nt[0]||'#',L=nt.startsWith('CH')?'CH':(/[A-Z]/.test(c)?c:'#');
     if(L!==cur){if(open)h+='</ul>';cur=L;letters.push(L);h+=`<div class="letter" id="L${L==='#'?'N':L}">${L}</div><ul>`;open=true}
     const p=split(s.title);
     h+=`<li><a id="s${i}" data-f="${s.file}" href="citanie.html?f=${encodeURIComponent(s.file)}&t=${encodeURIComponent(s.title)}"><span>${esc(p.name)}</span><span class="r"><span class="pgs">${s.pages?s.pages+' str.':''}</span><span class="ref">${p.ref}</span></span></a></li>`;
   });
   list.innerHTML=h+'</ul>';
-  az.innerHTML=letters.map(L=>`<button data-l="L${L==='#'?'N':L}">${L}</button>`).join('');
-  az.addEventListener('click',e=>{const b=e.target.closest('button');if(b)jump(b.dataset.l)});
+  az.innerHTML=letters.map(L=>`<button data-l="L${L==='#'?'N':L}">${L}</button>`).join('')+'<button data-go="pedal.html" style="color:#ffa63d;font-size:24px">Pedál</button>';
+  az.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.go){location.href=b.dataset.go;return}jump(b.dataset.l)});
   const last=localStorage.getItem('last3');
   if(last){const a=[...document.querySelectorAll('li a')].find(x=>x.dataset.f===last);
     if(a){const go=()=>{const r=a.getBoundingClientRect();window.scrollTo(0,r.top+scrollY-innerHeight/2+r.height/2)};go();requestAnimationFrame(go);setTimeout(go,150)}}

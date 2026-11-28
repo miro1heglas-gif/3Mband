@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="sk"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#000000">
+<title>Pedál</title>
+<style>
+:root{color-scheme:dark}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:#000;color:#fff;font:20px -apple-system,system-ui,sans-serif}
+.bar{display:flex;align-items:center;justify-content:space-between;gap:10px;background:#111827;padding:calc(env(safe-area-inset-top) + 8px) 12px 8px}
+.bar h1{margin:0;font-size:26px}
+.bar a{color:#fff;text-decoration:none;background:#d62839;padding:12px 26px;border-radius:14px;font-weight:700;font-size:26px}
+main{padding:16px;max-width:760px;margin:0 auto}
+.card{background:#1c1c1e;border-radius:16px;padding:18px;margin-bottom:16px}
+#st{font-size:28px;font-weight:700;display:flex;align-items:center;gap:12px}
+#st i{width:20px;height:20px;border-radius:10px;background:#6b7280;flex:0 0 auto}
+#st.ok i{background:#30d158}#st.learn i{background:#ffa63d}
+.sub{color:#9ca3af;font-size:17px;margin-top:8px}
+button{font:700 20px -apple-system,system-ui,sans-serif;border:0;border-radius:14px;padding:16px 20px;background:#1f2937;color:#fff;margin:6px 6px 0 0}
+button.hot{background:#ffa63d;color:#000}
+#log{font:17px ui-monospace,Menlo,monospace;color:#d1d5db;margin-top:10px;min-height:1.4em}
+h2{font-size:21px;margin:0 0 8px}
+ol{margin:6px 0 0 22px;padding:0;color:#d1d5db;font-size:18px;line-height:1.5}
+code{background:#000;padding:2px 8px;border-radius:6px;color:#ffa63d}
+</style></head><body>
+<div class="bar"><h1>Pedál</h1><a href="./" id="back">← Späť</a></div>
+<main>
+<div class="card">
+  <div id="st"><i></i><span id="stt">Čakám na stlačenie pedálu…</span></div>
+  <div class="sub" id="sub">Stlačte pedál. Ak sa nič nestane, pedál nie je pripojený k tomuto zariadeniu.</div>
+  <div id="log"></div>
+</div>
+<div class="card">
+  <h2>Ručné nastavenie tlačidiel</h2>
+  <div class="sub">Ak pedál prevracia strany opačne alebo nereaguje, naučte ho. Stlačte tlačidlo nižšie a potom pedál.</div>
+  <button id="ln">Naučiť pravý pedál (ďalšia strana)</button>
+  <button id="lp">Naučiť ľavý pedál (predošlá strana)</button>
+  <button id="rs">Obnoviť predvolené</button>
+  <div class="sub" id="map"></div>
+</div>
+<div class="card">
+  <h2>Ak pedál nie je pripojený</h2>
+  <div class="sub">Pedál sa pripája cez Bluetooth v nastaveniach iPadu. Prehliadač to z aplikácie spraviť nevie.</div>
+  <ol>
+    <li>Zapnite pedál a skontrolujte batériu.</li>
+    <li>Na iPade otvorte <code>Nastavenia → Bluetooth</code> a zapnite Bluetooth.</li>
+    <li>Nájdite pedál v zozname. Ak je „Nepripojené", klepnite na jeho názov.</li>
+    <li>Ak sa nepripojí, klepnite na ⓘ pri pedáli, vyberte <code>Zabudnúť toto zariadenie</code>. Potom pedál prepnite do párovacieho režimu (podľa návodu) a spárujte ho znova.</li>
+    <li>Pedál býva pripojený naraz len k jednému zariadeniu. Vypnite Bluetooth na telefóne alebo inom iPade, kde ste ho používali.</li>
+    <li>Vráťte sa sem a stlačte pedál. Stav hore sa musí zmeniť na zelený.</li>
+  </ol>
+</div>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const back=new URLSearchParams(location.search).get('back');
+if(back)$('back').href=back;
+let P={prev:[],next:[]};try{P=Object.assign(P,JSON.parse(localStorage.getItem('pedal3')||'{}'))}catch(_){}
+let mode=null,count=0;
+const nice=k=>({' ':'Medzerník'}[k]||k);
+function showMap(){
+  const f=a=>a.length?a.map(nice).join(', '):'predvolené (šípky, PageUp/PageDown, medzerník, Enter)';
+  $('map').textContent='Ďalšia strana: '+f(P.next)+'  |  Predošlá strana: '+f(P.prev);
+}
+function save(){try{localStorage.setItem('pedal3',JSON.stringify(P))}catch(_){}showMap()}
+function setMode(m){
+  mode=m;$('ln').classList.toggle('hot',m==='next');$('lp').classList.toggle('hot',m==='prev');
+  if(m){$('st').className='learn';$('stt').textContent=m==='next'?'Stlačte PRAVÝ pedál…':'Stlačte ĽAVÝ pedál…'}
+}
+$('ln').onclick=()=>setMode('next');$('lp').onclick=()=>setMode('prev');
+$('rs').onclick=()=>{P={prev:[],next:[]};save();setMode(null);$('st').className='';$('stt').textContent='Predvolené nastavenie obnovené'};
+addEventListener('keydown',e=>{
+  e.preventDefault();count++;
+  const id=e.key&&e.key!=='Unidentified'?e.key:e.code;
+  if(mode){
+    const o=mode==='next'?'prev':'next';
+    P[mode]=[id];P[o]=P[o].filter(x=>x!==id);
+    save();$('st').className='ok';$('stt').textContent='Uložené: '+nice(id)+' = '+(mode==='next'?'ďalšia strana':'predošlá strana');
+    $('log').textContent='';mode=null;setMode(null);$('st').className='ok';return;
+  }
+  $('st').className='ok';$('stt').textContent='Pedál funguje';
+  $('sub').textContent='Stlačený kláves: '+nice(e.key)+'  (kód: '+e.code+')  |  počet stlačení: '+count;
+  $('log').textContent=new Date().toLocaleTimeString('sk-SK');
+});
+showMap();
+</script></body></html>
