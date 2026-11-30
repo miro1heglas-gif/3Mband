@@ -39,7 +39,7 @@ li a:active{background:var(--sep)}
 <body>
 <div class="bg"></div><header><div id="az"></div></header>
 <main id="list"></main>
-<div class="ver">3Mband v20</div>
+<div class="ver">3Mband v21</div>
 <script>
 const norm=s=>s.normalize('NFD').replace(/[̀-ͯ]/g,'').toUpperCase();
 const esc=s=>s.replace(/&/g,'&amp;').replace(/</g,'&lt;');
@@ -60,7 +60,7 @@ fetch('songs.json?v='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(d=>{
     h+=`<li><a id="s${i}" data-f="${s.file}" href="citanie.html?f=${encodeURIComponent(s.file)}&t=${encodeURIComponent(s.title)}"><span>${esc(p.name)}</span><span class="r"><span class="pgs">${s.pages?s.pages+' str.':''}</span><span class="ref">${p.ref}</span></span></a></li>`;
   });
   list.innerHTML=h+'</ul>';
-  az.innerHTML=letters.map(L=>`<button data-l="L${L==='#'?'N':L}">${L}</button>`).join('')+'<button data-go="pedal.html" style="color:#ffa63d;font-size:24px">Pedál</button>';
+  az.innerHTML=letters.map(L=>`<button data-l="L${L==='#'?'N':L}">${L}</button>`).join('');
   az.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.go){location.href=b.dataset.go;return}jump(b.dataset.l)});
   const last=localStorage.getItem('last3');
   if(last){const a=[...document.querySelectorAll('li a')].find(x=>x.dataset.f===last);
