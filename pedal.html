@@ -41,9 +41,19 @@ code{background:#000;padding:2px 8px;border-radius:6px;color:#ffa63d}
     <li>Ak sa stále nepripojí: <code>Nastavenia → Bluetooth</code>, klepnite na názov pedálu. Pedál býva pripojený naraz len k jednému zariadeniu, vypnite Bluetooth na telefóne alebo inom iPade.</li>
   </ol>
 </div>
+<div class="ver" style="text-align:center;color:#6b7280;font-size:14px;margin:8px 0 24px">3Mband v20</div>
 </main>
 <script>
 const $=id=>document.getElementById(id);
+const kf=document.createElement('input');kf.readOnly=true;kf.setAttribute('inputmode','none');kf.setAttribute('aria-hidden','true');kf.tabIndex=-1;
+kf.style.cssText='position:fixed;left:0;top:0;width:1px;height:1px;opacity:0;border:0;padding:0;font-size:16px;pointer-events:none';document.body.appendChild(kf);
+function fk(){if(document.activeElement!==kf){try{kf.focus({preventScroll:true})}catch(_){}}}
+fk();
+['pageshow','focus','resize','touchend','click'].forEach(ev=>addEventListener(ev,()=>setTimeout(fk,30)));
+document.addEventListener('visibilitychange',()=>setTimeout(fk,30));
+kf.addEventListener('blur',()=>setTimeout(fk,80));
+setInterval(fk,2000);
+
 const back=new URLSearchParams(location.search).get('back');
 if(back)$('back').href=back;
 function set(cls,title,sub,fix){

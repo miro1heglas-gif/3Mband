@@ -33,11 +33,13 @@ li a:active{background:var(--sep)}
 .r{display:flex;align-items:baseline;gap:18px;white-space:nowrap}
 .pgs{color:var(--mut);font-size:22px}
 .ref{color:var(--ref);font-weight:800;font-size:34px;white-space:nowrap;min-width:110px;text-align:right}
+.ver{text-align:center;color:#6b7280;font-size:14px;padding:6px 0 calc(env(safe-area-inset-bottom) + 28px)}
 </style>
 </head>
 <body>
 <div class="bg"></div><header><div id="az"></div></header>
 <main id="list"></main>
+<div class="ver">3Mband v20</div>
 <script>
 const norm=s=>s.normalize('NFD').replace(/[̀-ͯ]/g,'').toUpperCase();
 const esc=s=>s.replace(/&/g,'&amp;').replace(/</g,'&lt;');
